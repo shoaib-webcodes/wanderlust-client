@@ -49,7 +49,7 @@ export default function DestinationCard({ destination }: { destination: Destinat
                 </p>
 
                 <Link
-                    href="/my-bookings"
+                    href={`/destinations/${destination._id}`}
                     className="mt-1 inline-flex w-fit items-center gap-1 text-xs font-semibold tracking-wide text-cyan-600 uppercase transition-colors hover:text-cyan-700"
                 >
                     Book Now

@@ -13,10 +13,16 @@ export type Destination = {
     departureDate: string;
     imageUrl: string;
     description: string;
+    /** Optional: destinations created before this field may not have one. */
+    highlights?: string[];
     rating?: number;
 };
 
-export const DESTINATIONS_ENDPOINT = "http://localhost:8000/destinations";
+export const API_BASE = "http://localhost:8000";
+export const DESTINATIONS_ENDPOINT = `${API_BASE}/destinations`;
+
+/** Mongo ObjectIds are 24 hex chars; anything else can never resolve. */
+const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i;
 
 export const destinationCategories = [
     { value: "beach", label: "Beach" },
@@ -71,4 +77,53 @@ export async function fetchDestinations(): Promise<Destination[]> {
     }
 
     return payload as Destination[];
+}
+
+/**
+ * Reads one destination from the API. Returns `null` when the id can never
+ * match (not an ObjectId) or the API has no record for it, so callers can
+ * tell "missing" apart from "the API is down".
+ */
+export async function fetchDestination(id: string): Promise<Destination | null> {
+    if (!OBJECT_ID_PATTERN.test(id)) {
+        return null;
+    }
+
+    const response = await fetch(`${API_BASE}/destination/${id}`, { cache: "no-store" });
+
+    if (response.status === 404) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error(`Destination request failed with status ${response.status}`);
+    }
+
+    // Express answers with an empty body when the record doesn't exist.
+    const payload: unknown = await response.json().catch(() => null);
+
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        return null;
+    }
+
+    return payload as Destination;
+}
+
+/**
+ * The single-destination endpoint doesn't derive a rating the way the list
+ * endpoint does, so this reuses that same id-based fallback to keep the
+ * details page consistent with the card the visitor clicked through from.
+ */
+export function resolveRating(destination: Destination): number | null {
+    if (typeof destination.rating === "number") {
+        return destination.rating;
+    }
+
+    const text = String(destination._id);
+    let hash = 0;
+    for (let i = 0; i < text.length; i += 1) {
+        hash = (hash * 31 + text.charCodeAt(i)) | 0;
+    }
+
+    return Math.round((4 + (Math.abs(hash) % 11) / 10) * 10) / 10;
 }

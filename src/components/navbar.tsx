@@ -95,7 +95,7 @@ export default function Navbar() {
           href="/"
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xl font-bold tracking-wide text-cyan-600"
         >
-          Wanderlast
+          Wanderlust
         </Link>
 
         <div className="ml-auto flex items-center gap-4 md:gap-5">

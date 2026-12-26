@@ -7,9 +7,7 @@ import {
     CalendarDays,
     Check,
     MapPin,
-    Pencil,
     Star,
-    Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +16,8 @@ import {
     resolveRating,
     type Destination,
 } from "@/lib/destinations";
+import { EditDestinationDialog } from "@/components/ui/EditDestinationDialog";
+import DeleteDestinationDialog from "@/components/ui/DeleteDestinationDialog";
 
 const bookingPerks = [
     "Free cancellation up to 7 days",
@@ -139,19 +139,11 @@ export default async function DestinationDetailsPage({
                 </Link>
 
                 <div className="flex items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" className="text-gray-700">
-                        <Pencil aria-hidden />
-                        Edit
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="border-destructive/30 text-destructive hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive"
-                    >
-                        <Trash2 aria-hidden />
-                        Delete
-                    </Button>
+                    <EditDestinationDialog destination={destination} />
+                    <DeleteDestinationDialog
+                        destinationId={destination._id}
+                        destinationName={destination.name}
+                    />
                 </div>
             </div>
 

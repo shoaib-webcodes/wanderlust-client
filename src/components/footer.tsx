@@ -69,7 +69,7 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-12">
           <div className="text-4xl font-bold tracking-tight text-white md:text-5xl">
-            Wanderlast
+            Wanderlust
           </div>
           <p className="mt-3 text-sm text-neutral-400">
             Your gateway to extraordinary travel experiences around the world.
